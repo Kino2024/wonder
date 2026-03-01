@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="行動ログ">
+<title>行動ログ</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2e2e2e;
+    --text: #f0f0f0;
+    --text-dim: #666;
+    --accent: #c8f55a;
+    --accent-dark: #9ec43e;
+    --danger: #ff6b6b;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top, 20px) 16px env(safe-area-inset-bottom, 20px);
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 24px;
+  }
+
+  .header-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  .header-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .header-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 20px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+
+  /* Action Grid */
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .action-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 4px;
+    text-align: center;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .action-btn .icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .action-btn:active {
+    transform: scale(0.94);
+  }
+
+  .action-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a1a1a;
+  }
+
+  .action-btn.selected::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  }
+
+  /* Apps Grid */
+  .apps-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .app-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .app-btn:active { transform: scale(0.94); }
+
+  .app-btn.selected {
+    background: var(--surface2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Location */
+  .location-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+
+  .location-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .location-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+  }
+
+  .location-input::placeholder { color: var(--text-dim); }
+
+  .location-detect {
+    background: var(--surface2);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    white-space: nowrap;
+  }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    padding: 18px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    color: #1a1a1a;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.15s ease;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn:active { transform: scale(0.97); background: var(--accent-dark); }
+  .submit-btn:disabled { opacity: 0.4; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom, 20px) + 20px);
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--danger); color: white; }
+
+  /* Settings Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    padding: 0 0 env(safe-area-inset-bottom, 20px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px;
+    width: 100%;
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 900;
+    margin-bottom: 16px;
+  }
+
+  .modal-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  .modal-input::placeholder { color: var(--text-dim); }
+
+  .modal-save {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    color: #1a1a1a;
+    cursor: pointer;
+  }
+
+  .settings-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: var(--text-dim);
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0 20px;
+  }
+
+  /* Recent log */
+  .recent {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .recent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .recent-text {
+    font-size: 13px;
+    color: var(--text-dim);
+    flex: 1;
+  }
+
+  .recent-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-time" id="clock">--:--</div>
+  <div class="header-title">行動ログ</div>
+  <button class="settings-btn" onclick="openSettings()">⚙️</button>
+</div>
+
+<div class="section">
+  <div class="section-label">今何してる？</div>
+  <div class="action-grid">
+    <button class="action-btn" data-action="睡眠" onclick="selectAction(this)">
+      <span class="icon">😴</span>睡眠
+    </button>
+    <button class="action-btn" data-action="飲食" onclick="selectAction(this)">
+      <span class="icon">🍽️</span>飲食
+    </button>
+    <button class="action-btn" data-action="勉強" onclick="selectAction(this)">
+      <span class="icon">📚</span>勉強
+    </button>
+    <button class="action-btn" data-action="仕事" onclick="selectAction(this)">
+      <span class="icon">💼</span>仕事
+    </button>
+    <button class="action-btn" data-action="移動" onclick="selectAction(this)">
+      <span class="icon">🚃</span>移動
+    </button>
+    <button class="action-btn" data-action="運動" onclick="selectAction(this)">
+      <span class="icon">🏃</span>運動
+    </button>
+    <button class="action-btn" data-action="休憩" onclick="selectAction(this)">
+      <span class="icon">☕</span>休憩
+    </button>
+    <button class="action-btn" data-action="料理" onclick="selectAction(this)">
+      <span class="icon">🍳</span>料理
+    </button>
+    <button class="action-btn" data-action="読書" onclick="selectAction(this)">
+      <span class="icon">📖</span>読書
+    </button>
+    <button class="action-btn" data-action="その他" onclick="selectAction(this)">
+      <span class="icon">✨</span>その他
+    </button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">場所</div>
+  <div class="location-row">
+    <span class="location-icon">📍</span>
+    <input class="location-input" id="locationInput" type="text" placeholder="場所を入力...">
+    <button class="location-detect" onclick="detectLocation()">現在地</button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-label">使っているアプリ・ツール</div>
+  <div class="apps-grid" id="appsGrid">
+    <button class="app-btn" data-app="anabun" onclick="toggleApp(this)">anabun</button>
+    <button class="app-btn" data-app="Goodnotes" onclick="toggleApp(this)">Goodnotes</button>
+    <button class="app-btn" data-app="Youtube" onclick="toggleApp(this)">Youtube</button>
+    <button class="app-btn" data-app="X" onclick="toggleApp(this)">X</button>
+    <button class="app-btn" data-app="本" onclick="toggleApp(this)">本</button>
+    <button class="app-btn" data-app="Switch" onclick="toggleApp(this)">Switch</button>
+    <button class="app-btn" data-app="レピモ" onclick="toggleApp(this)">レピモ</button>
+    <button class="app-btn" data-app="なし" onclick="toggleApp(this)">なし</button>
+    <button class="app-btn" data-app="その他" onclick="toggleApp(this)">その他</button>
+  </div>
+</div>
+
+<div id="recentSection" class="section" style="display:none">
+  <div class="section-label">前回のログ</div>
+  <div class="recent">
+    <div class="recent-dot"></div>
+    <div class="recent-text" id="recentText">-</div>
+    <div class="recent-time" id="recentTime">-</div>
+  </div>
+</div>
+
+<button class="submit-btn" onclick="submitLog()" id="submitBtn">記録する ✅</button>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeSettings(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">⚙️ 設定</div>
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px;">Google Apps Script URL</div>
+    <input class="modal-input" id="urlInput" type="url" placeholder="https://script.google.com/macros/s/..." value="">
+    <button class="modal-save" onclick="saveSettings()">保存</button>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // State
+  // ============================================================
+  let selectedAction = '';
+  let selectedApps = new Set();
+  let GAS_URL = localStorage.getItem('gas_url') || '';
+
+  // ============================================================
+  // Clock
+  // ============================================================
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock').textContent = h + ':' + m;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ============================================================
+  // Action
+  // ============================================================
+  function selectAction(btn) {
+    document.querySelectorAll('.action-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedAction = btn.dataset.action;
+  }
+
+  // ============================================================
+  // Apps
+  // ============================================================
+  function toggleApp(btn) {
+    const app = btn.dataset.app;
+    if (selectedApps.has(app)) {
+      selectedApps.delete(app);
+      btn.classList.remove('selected');
+    } else {
+      selectedApps.add(app);
+      btn.classList.add('selected');
+    }
+  }
+
+  // ============================================================
+  // Location
+  // ============================================================
+  function detectLocation() {
+    if (!navigator.geolocation) {
+      showToast('位置情報が使えません', true);
+      return;
+    }
+    const btn = document.querySelector('.location-detect');
+    btn.textContent = '取得中...';
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json&accept-language=ja`);
+          const data = await res.json();
+          const name = data.address?.amenity || data.address?.shop || data.address?.building ||
+                       data.address?.suburb || data.address?.neighbourhood ||
+                       data.address?.city || data.address?.town || '現在地';
+          document.getElementById('locationInput').value = name;
+        } catch {
+          document.getElementById('locationInput').value = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+        }
+        btn.textContent = '現在地';
+      },
+      () => {
+        showToast('位置情報の取得に失敗しました', true);
+        btn.textContent = '現在地';
+      },
+      { timeout: 10000 }
+    );
+  }
+
+  // ============================================================
+  // Submit
+  // ============================================================
+  async function submitLog() {
+    if (!selectedAction) {
+      showToast('行動を選んでください', true);
+      return;
+    }
+
+    if (!GAS_URL) {
+      showToast('先に設定でURLを入力してください', true);
+      openSettings();
+      return;
+    }
+
+    const now = new Date();
+    const date = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`;
+    const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const location = document.getElementById('locationInput').value || '不明';
+    const apps = selectedApps.size > 0 ? Array.from(selectedApps).join(', ') : 'なし';
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '送信中...';
+
+    // iframe trick to bypass CORS completely
+    const params = new URLSearchParams({ date, start_time: time, action: selectedAction, location, apps, source: 'WebApp' });
+    const iframe = document.getElementById('hiddenFrame');
+    iframe.src = `${GAS_URL}?${params.toString()}`;
+
+    showToast(`✅ ${selectedAction}を記録しました`);
+
+    // Save recent
+    localStorage.setItem('recent_action', selectedAction);
+    localStorage.setItem('recent_time', time);
+    showRecent(selectedAction, time);
+
+    // Reset
+    document.querySelectorAll('.action-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.app-btn').forEach(b => b.classList.remove('selected'));
+    selectedAction = '';
+    selectedApps.clear();
+    document.getElementById('locationInput').value = '';
+
+    btn.disabled = false;
+    btn.textContent = '記録する ✅';
+  }
+
+  // ============================================================
+  // Recent
+  // ============================================================
+  function showRecent(action, time) {
+    document.getElementById('recentSection').style.display = 'block';
+    document.getElementById('recentText').textContent = action;
+    document.getElementById('recentTime').textContent = time;
+  }
+
+  const ra = localStorage.getItem('recent_action');
+  const rt = localStorage.getItem('recent_time');
+  if (ra && rt) showRecent(ra, rt);
+
+  // ============================================================
+  // Toast
+  // ============================================================
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isError ? ' error' : '');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ============================================================
+  // Settings
+  // ============================================================
+  function openSettings() {
+    document.getElementById('urlInput').value = GAS_URL;
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  function closeSettings(e) {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  function saveSettings() {
+    GAS_URL = document.getElementById('urlInput').value.trim();
+    localStorage.setItem('gas_url', GAS_URL);
+    closeSettings();
+    showToast('URLを保存しました ✅');
+  }
+</script>
+<iframe id="hiddenFrame" style="display:none"></iframe>
+</body>
+</html>
